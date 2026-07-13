@@ -1,24 +1,43 @@
 # Developer Growth Agent
 
-Bu proje, GitHub repolarını analiz eden ve buna göre somut bir gelişim planı üreten multi-agent bir uygulamadır.
+Bu proje, GitHub repolarını analiz eden ve buna göre GitHub + LeetCode + LinkedIn odaklı somut bir gelişim planı üreten multi-agent bir uygulamadır. LeetCode tarafı scrape yerine manuel problem işaretleme ile çalışır. Tüm öneriler hedef kariyere göre özelleştirilebilir.
 
 ## Ne Yapıyor
 
-Sistem 3 ajanla çalışır:
+Sistem 7 ajanla çalışır:
 
-1. `Repo Scout`
+1. `Profile Onboarding`
+- `.env` içindeki GitHub, LeetCode ve LinkedIn profillerini çözer
+- İlk girişte hangi kaynakların tanımlı olduğunu belirler
+- Raporun kapsamını netleştirir
+
+2. `Repo Scout`
 - GitHub reposunu listeler
 - Envanter çıkarır
 - Öne çıkan repolardan örnek kod parçaları alır
 
-2. `Skill Profiler`
+3. `Skill Profiler`
 - Repo kanıtlarından yetenek profili çıkarır
 - Güçlü tarafları ve eksikleri sınıflandırır
 - Tahmin yaparken kesin konuşmaz, kanıt seviyesini belirtir
 
-3. `Growth Coach`
-- Kanıta dayalı gelişim planı hazırlar
-- Yeni proje önerileri üretir
+4. `LeetCode Coach`
+- LeetCode soru menüsünü kullanır
+- Çözülen soru id'lerine göre eksik topic'leri çıkarır
+- Hedef role göre ödev listesi üretir
+
+5. `LinkedIn Advisor`
+- Recruiter gibi düşünür
+- Hedef role başvururken profilin nasıl algılanacağını söyler
+- Gönderi, görünürlük ve başvuru eksiklerini listeler
+
+6. `GitHub Career Coach`
+- GitHub profilini işe başvuru açısından okur
+- Hedef role göre proje ve profil düzenleme önerir
+
+7. `Growth Coach`
+- GitHub kanıtını ana veri olarak kullanır
+- LinkedIn, LeetCode ve GitHub önerilerini birleştirir
 - 7 günlük ve 30 günlük aksiyon listesi çıkarır
 
 ## Gelecek Yol Haritası
@@ -67,12 +86,23 @@ LLM_MODEL=llama3.1
 LLM_API_BASE=http://localhost:11434/v1
 GITHUB_USERNAME=your_github_username
 GITHUB_TOKEN=
+LEETCODE_USERNAME=your_leetcode_username
+LEETCODE_PROFILE_URL=https://leetcode.com/u/your_leetcode_username/
+LEETCODE_COMPLETED_IDS=1,20,121
+LINKEDIN_PROFILE_URL=https://www.linkedin.com/in/your-linkedin-slug/
+CAREER_TARGET=data analyst
 MAX_REPOS=8
 ```
 
 Notlar:
 - `GITHUB_TOKEN` public repolar için zorunlu değil.
 - Private repo analizi için token gerekir.
+- `LEETCODE_COMPLETED_IDS` solved question id listesidir. Virgülle ayrılır.
+- `CAREER_TARGET` örnek: `data analyst`, `backend developer`, `data scientist`.
+- `LEETCODE_USERNAME`, `LEETCODE_PROFILE_URL` ve `LINKEDIN_PROFILE_URL` tanımlıysa uygulama ilk açılışta bunları roadmap'e dahil eder.
+- Mevcut sürümde canlı veri çekilen tek kaynak GitHub'dır.
+- LeetCode solved id listesi ve `CAREER_TARGET` birlikte öneri motorunu besler.
+- LinkedIn değerleri ve kariyer hedefi recruiter tarzı öneriler üretmek için kullanılır.
 - `GITHUB_USERNAME` yanlış kalırsa yeni oturum aç.
 - `LLM_PROVIDER` bu projede kullanılmıyor. Yerel OpenAI-uyumlu endpoint üzerinden çalışıyor.
 
@@ -100,18 +130,27 @@ adk web --port 8001
 
 - Web arayüzünde yeni oturum aç
 - Eğer `.env` içinde `GITHUB_USERNAME` tanımlıysa doğrudan analiz başlar
-- İstersen kullanıcı adını mesajda ayrıca verebilirsin
+- `LEETCODE_USERNAME`, `LEETCODE_PROFILE_URL` ve `LINKEDIN_PROFILE_URL` varsa rapora otomatik eklenir
+- `LEETCODE_COMPLETED_IDS` varsa LeetCode önerileri buna göre şekillenir
+- `CAREER_TARGET` varsa tüm öneriler hedef role göre özelleşir
+- İstersen bu profil değerlerini, solved id listesini ve hedef role bilgisini mesajda ayrıca override edebilirsin
 
 ## Çıktı
 
 Final çıktı şu başlıkları içerir:
-- Repo özeti
-- Skill profile
-- Güçlü taraflar
-- Eksikler
-- Next project ideas
-- 7-day to-do list
-- 30-day growth plan
+- Career target summary
+- LinkedIn recruiter review
+- LeetCode homework for the target role
+- GitHub portfolio strategy
+- Priority skill gaps
+- 7-day action plan
+- 30-day action plan
+
+LeetCode track içinde:
+- tamamlanan soru sayısı
+- topic coverage
+- sıradaki önerilen soru id'leri
+- manuel menü mantığı
 
 ## Sorun Giderme
 
